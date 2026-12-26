@@ -4,3 +4,17 @@
 .git/
 node_modules/
 .DS_Store
+
+# Private datasets and generated outputs
+creator_content/
+data/
+encoded/
+audience_analysis_v2/
+audience_overlap/
+__pycache__/
+*.pyc
+*.npy
+latest_model*.npz
+training_state*.json
+*.log
+*.bak
