@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Valleri Social — Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#070809;
+ color:#f2f2f2;
+ font-family:system-ui,sans-serif;
+ min-height:100vh;
+}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:100vh}
+aside{
+ background:#090a0c;
+ border-right:1px solid #28292c;
+ padding:28px 18px;
+}
+.logo{
+ font-family:ValleriRuntime,Georgia,serif;
+ font-size:27px;
+ color:#fff;
+ margin-bottom:42px;
+}
+@font-face{
+ font-family:ValleriRuntime;
+ src:url("./fonts/RuntimeRegular-m2Odx.otf");
+}
+nav a{
+ display:block;
+ color:#bcbcc4;
+ padding:14px 12px;
+ text-decoration:none;
+ border-radius:10px;
+ margin-bottom:6px;
+ font-size:14px;
+}
+nav a.active,nav a:hover{
+ background:#1b1c20;
+ color:white;
+ border:1px solid #34353a;
+}
+main{position:relative;min-width:0;padding:clamp(18px,3vw,48px);overflow:hidden}
+#constellation{
+ position:absolute;inset:0;
+ width:100%;height:100%;
+ pointer-events:none;z-index:0;
+}
+.content{position:relative;z-index:1}
+.hero{
+ display:grid;
+ grid-template-columns:1fr 1.25fr;
+ align-items:center;
+ min-height:340px;
+}
+h1,h2{font-family:Georgia,serif;font-weight:400}
+h1{font-size:clamp(34px,4.5vw,64px);margin:0;line-height:1.1}
+p{color:#a9aab5;line-height:1.6}
+.status{
+ display:inline-flex;align-items:center;gap:9px;
+ border:1px solid #34353a;border-radius:30px;
+ padding:8px 14px;font-size:12px;color:#ddd;
+ background:#101114;
+}
+.status i{
+ width:8px;height:8px;border-radius:50%;
+ background:#fff;box-shadow:0 0 12px #fff;
+}
+.brain-wrap{
+ position:relative;
+ height:clamp(290px,34vw,470px);
+ touch-action:none;
+ cursor:grab;
+}
+#brain{width:100%;height:100%;display:block}
+.panels{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:16px;
+ margin-top:24px;
+}
+.panel{
+ border:1px solid #303136;
+ border-radius:18px;
+ background:linear-gradient(145deg,#17181c,#0b0c0e);
+ padding:22px;
+ min-height:140px;
+}
+.panel h2{font-size:23px;margin:0 0 12px}
+.panel p{font-size:14px;margin:0}
+.footer{margin-top:30px;color:#81828a;font-size:12px}
+@media(max-width:850px){
+ .layout{grid-template-columns:1fr}
+ aside{border-right:0;border-bottom:1px solid #28292c;padding:15px 20px}
+ .logo{margin:0 0 10px}
+ nav{display:flex;gap:8px}
+ nav a{margin:0}
+ .hero{grid-template-columns:1fr;text-align:center}
+ .brain-wrap{height:330px}
+ .panels{grid-template-columns:1fr}
+}
+</style>
+
+<style id="accordion-upgrade">
+.dashboard-wordmark {
+    font-family: ValleriRuntime, Georgia, serif;
+    font-weight: 400;
+    letter-spacing: .015em;
+}
+
+.accordion-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: 28px;
+}
+
+.intelligence-section {
+    background: rgba(16, 17, 20, .82);
+    border: 1px solid rgba(255, 255, 255, .13);
+    border-radius: 16px;
+    overflow: hidden;
+    backdrop-filter: blur(16px);
+    transition: border-color .35s ease,
+                background .35s ease;
+}
+
+.intelligence-section:hover,
+.intelligence-section[open] {
+    border-color: rgba(255, 255, 255, .32);
+    background: rgba(23, 24, 28, .9);
+}
+
+.intelligence-section summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 24px;
+    color: #ffffff;
+    font-size: clamp(16px, 1.7vw, 23px);
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+}
+
+.intelligence-section summary::-webkit-details-marker {
+    display: none;
+}
+
+.expand-icon {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    border: 1px solid #44454d;
+    border-radius: 50%;
+    position: relative;
+    transition: transform .4s ease;
+}
+
+.expand-icon::after {
+    content: "";
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-right: 1.5px solid white;
+    border-bottom: 1.5px solid white;
+    transform: rotate(45deg);
+    top: 9px;
+    left: 11px;
+}
+
+.intelligence-section[open] .expand-icon {
+    transform: rotate(180deg);
+}
+
+.accordion-body {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows .45s ease,
+                opacity .5s ease;
+}
+
+.intelligence-section[open] .accordion-body {
+    grid-template-rows: 1fr;
+    opacity: 1;
+}
+
+.accordion-content {
+    overflow: hidden;
+    min-height: 0;
+    padding: 0 24px;
+}
+
+.accordion-content p {
+    color: #ffffff;
+    font-size: 16px;
+    line-height: 1.8;
+    margin: 0 0 16px;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .35s ease, transform .35s ease;
+}
+
+.intelligence-section[open] .accordion-content p {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: .12s;
+}
+
+.intelligence-section[open] .accordion-content p + p {
+    transition-delay: .24s;
+}
+
+.pricing-card {
+    position: relative;
+    padding: 28px;
+    margin: 4px 0 24px;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: linear-gradient(
+        135deg,
+        rgba(37,38,43,.78),
+        rgba(5,6,8,.94)
+    );
+    backdrop-filter: blur(20px);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.08),
+                0 12px 32px rgba(0,0,0,.3);
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity .5s ease, transform .5s ease;
+}
+
+.intelligence-section[open] .pricing-card {
+    opacity: 1;
+    transform: translateY(0);
+    transition-delay: .12s;
+}
+
+.pricing-label {
+    color: #b8b8c2;
+    font-size: 11px;
+    letter-spacing: .22em;
+}
+
+.price {
+    color: #fff;
+    font-size: clamp(48px, 7vw, 82px);
+    font-weight: 400;
+    letter-spacing: -.055em;
+    line-height: 1.2;
+    margin: 12px 0;
+}
+
+.price-description {
+    color: #e3e3e8;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .accordion-body,
+    .accordion-content p,
+    .pricing-card,
+    .expand-icon {
+        transition: none !important;
+    }
+}
+</style>
+
+
+<style id="contact-style">
+#contact-section {
+    margin-top: 24px;
+    padding: 26px;
+    background: linear-gradient(
+        135deg, rgba(30,31,35,.8), rgba(7,8,10,.92)
+    );
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 16px;
+    backdrop-filter: blur(16px);
+    color: white;
+}
+#contact-section h2 {
+    font-family: system-ui, sans-serif;
+    font-size: 22px;
+    font-weight: 500;
+    margin: 0 0 10px;
+}
+#contact-section .email-address {
+    color: #d4d4da;
+    font-size: 15px;
+    overflow-wrap: anywhere;
+}
+#contact-section .contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    margin-top: 16px;
+    padding: 12px 22px;
+    color: #fff;
+    background: #08090b;
+    border: 1px solid #50515a;
+    border-radius: 9px;
+    text-decoration: none;
+    transition: background .25s, border-color .25s;
+}
+#contact-section .contact-link:hover {
+    background: #222329;
+    border-color: #fff;
+}
+</style>
+
+<style>@font-face {
+    font-family: "RunigaLocal";
+    src: url("./fonts/runiga.otf");
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: "ValleriRuntime";
+    src: url("./fonts/RuntimeRegular-m2Odx.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}</style>
+
+
+
+
+<style id="dashboard-heading-font">
+@font-face {
+    font-family: "ValleriRuntime";
+    src: url("./fonts/RuntimeRegular-m2Odx.otf") format("opentype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+details.intelligence-section > summary,
+details.intelligence-section > summary span:not(.expand-icon) {
+    font-family: "ValleriRuntime", sans-serif !important;
+    font-weight: 400 !important;
+    font-style: normal !important;
+    letter-spacing: 0.02em;
+}
+</style>
+
+
+
+
+
+<style id="performance-fix">
+
+.intelligence-section,
+.intelligence-section:hover,
+.intelligence-section[open],
+.pricing-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+.intelligence-section {
+    background: #111216;
+}
+
+.intelligence-section[open] {
+    background: #17181c;
+}
+
+
+
+</style>
+
+
+<style id="canvas-stability">
+#constellation {
+    height: 100vh;
+    height: 100dvh;
+    top: 0;
+    bottom: auto;
+}
+
+#client-section .accordion-content p {
+    font-family: inherit;
+}
+
+#client-section a {
+    color: inherit;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+}
+</style>
+
+</head>
+<body>
+<div class="layout">
+<aside>
+ <div class="logo">Valleri Social</div>
+ <nav>
+  <a class="active" href="./dashboard.html">◫ &nbsp; Dashboard</a>
+  <a id="home-button" href="./index.html">⌂ &nbsp; Home</a>
+ </nav>
+</aside>
+<main>
+<canvas id="constellation"></canvas>
+<div class="content">
+ <section class="hero">
+  <div>
+   <h1 class="dashboard-wordmark">Valleri Social</h1>
+   <p>Your influencer intelligence workspace.</p>
+   <span class="status"><i></i> Neural visualization active</span>
+  </div>
+  <div class="brain-wrap">
+   <canvas id="brain"></canvas>
+  </div>
+ </section>
+ 
+<section class="accordion-stack">
+
+<details class="intelligence-section">
+  <summary>
+    <span>What we do?</span>
+    <span class="expand-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="accordion-body">
+    <div class="accordion-content">
+      <p>We analyze a creator's audience on a much deeper level by
+      understanding the sentiments of their audience. We do this using
+      our own neural AI trained on 2M+ YouTube comments.</p>
+      <p>Through this analysis, we help you understand exactly what
+      your audience needs.</p>
+    </div>
+  </div>
+</details>
+
+<details class="intelligence-section">
+  <summary>
+    <span>How we help brands pick the best influencer for their product promotion?</span>
+    <span class="expand-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="accordion-body">
+    <div class="accordion-content">
+      <p>Most of the time, brands sponsor multiple creators to promote
+      a single product, hoping that one of them succeeds. They select
+      creators using metrics like reach, likes, views and niche.</p>
+      <p>Valleri Social takes a different approach. By understanding
+      exactly what kind of audience a creator has, we can identify
+      the most compatible creator for a brand's product promotion.</p>
+    </div>
+  </div>
+</details>
+
+<details class="intelligence-section">
+  <summary>
+    <span>Pricing structure</span>
+    <span class="expand-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="accordion-body">
+    <div class="accordion-content">
+      <div class="pricing-card">
+        <div class="pricing-label">CREATOR MATCH</div>
+        <div class="price">$97</div>
+        <div class="price-description">
+          Find 1 compatible creator for your product promotion.
+        </div>
+      </div>
+    </div>
+  </div>
+</details>
+<details id="client-section" class="intelligence-section">
+  <summary>
+    <span>How to become a client?</span>
+    <span class="expand-icon" aria-hidden="true"></span>
+  </summary>
+  <div class="accordion-body"><div class="accordion-content">
+    <p>To get started, email us at
+      <a href="mailto:abhik.sahay.w@gmail.com">abhik.sahay.w@gmail.com</a>.
+      We’ll discuss your product, campaign goals and the audience
+      you want to reach.</p>
+    <p>From there, we’ll define the creator profile you’re looking for,
+      including audience characteristics and desired reach, so we can
+      identify the best fit for your promotion.</p>
+  </div></div></details>
+
+
+</section>
+
+ 
+<section id="contact-section">
+    <h2>Contact Us</h2>
+    <div class="email-address">abhik.sahay.w@gmail.com</div>
+    <a class="contact-link"
+       href="mailto:abhik.sahay.w@gmail.com?subject=Valleri%20Social%20Inquiry">
+       Send Email <span aria-hidden="true">↗</span>
+    </a>
+</section>
+
+<div class="footer">Valleri Social · Creator Intelligence</div>
+</div>
+</main>
+</div>
+<script>
+const brain=document.querySelector('#brain');
+const ctx=brain.getContext('2d');
+const bg=document.querySelector('#constellation');
+const bctx=bg.getContext('2d');
+const wrap=brain.parentElement;
+let W=0,H=0,BW=0,BH=0,angle=-.35,tilt=-.12;
+let drag=false,lx=0,ly=0;
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let seed=134;
+function rand(){
+ seed=seed*16807%2147483647;
+ return (seed-1)/2147483646;
+}
+function sizeCanvas(canvas,width,height){
+ const d=Math.min(devicePixelRatio||1,2);
+ canvas.width=Math.round(width*d);
+ canvas.height=Math.round(height*d);
+ canvas.getContext('2d').setTransform(d,0,0,d,0,0);
+}
+
+function resizeBrain(){
+ const w=wrap.clientWidth;
+ const h=wrap.clientHeight;
+
+ if(w<=0 || h<=0) return;
+ if(w===W && h===H) return;
+
+ W=w;
+ H=h;
+ sizeCanvas(brain,W,H);
+}
+
+function resizeBackground(){
+ const w=bg.clientWidth;
+ const h=bg.clientHeight;
+
+ if(w<=0 || h<=0) return;
+ if(w===BW && h===BH) return;
+
+ BW=w;
+ BH=h;
+ sizeCanvas(bg,BW,BH);
+}
+
+const brainObserver=new ResizeObserver(resizeBrain);
+brainObserver.observe(wrap);
+
+window.addEventListener('resize',()=>{
+ resizeBrain();
+ resizeBackground();
+});
+
+resizeBrain();
+resizeBackground();
+
+const pts=[],edges=[],internal=[],stars=[];
+const ga=Math.PI*(3-Math.sqrt(5));
+for(const side of [-1,1]){
+ for(let i=0;i<875;i++){
+  const v=1-2*(i+.5)/875;
+  const a=i*ga+side*.18,r=Math.sqrt(1-v*v);
+  const ux=r*Math.cos(a),uy=v,uz=r*Math.sin(a);
+  const f=1+.065*Math.sin(12*ux+3*uz+2*Math.sin(6*uy))
+   *Math.cos(10*uy-4*uz)+.035*Math.sin(19*uz+5*ux);
+  const z=uz*1.02*f;
+  pts.push({
+   x:(side*.36+ux*.48*f)*(1-.09*z),
+   y:.05+uy*.68*f+.10*z-.09*z*z,
+   z,phase:rand()*6.28,b:rand()
+  });
+ }
+}
+for(let i=0;i<220;i++){
+ const a=rand()*6.283,v=rand()*2-1,r=Math.sqrt(1-v*v);
+ pts.push({x:.43*r*Math.cos(a),y:-.48+.29*v,
+ z:-.60+.40*r*Math.sin(a),phase:rand()*6.28,b:rand()});
+}
+for(let i=0;i<90;i++){
+ const t=rand(),a=rand()*6.283,r=.12*(1-.45*t);
+ pts.push({x:r*Math.cos(a),y:-.56-.42*t,
+ z:-.35-.13*t+r*Math.sin(a),phase:rand()*6.28,b:rand()});
+}
+for(let i=0;i<pts.length;i++){
+ let near=[];
+ for(let j=i+1;j<pts.length;j++){
+  const p=pts[i],q=pts[j];
+  const d=(p.x-q.x)**2+(p.y-q.y)**2+(p.z-q.z)**2;
+  if(d<.035)near.push([d,j]);
+ }
+ near.sort((a,b)=>a[0]-b[0]);
+ for(let k=0;k<Math.min(4,near.length);k++)
+  edges.push([i,near[k][1]]);
+}
+for(let i=0;i<90;i++){
+ let x,y,z;
+ do{x=rand()*2-1;y=rand()*2-1;z=rand()*2-1}
+ while(x*x+y*y+z*z>1);
+ internal.push({
+  x:x*.7,y:y*.53,z:z*.78,
+  phase:rand()*6.28,speed:.4+rand()*.6
+ });
+}
+for(let i=0;i<85;i++)
+ stars.push({x:rand(),y:rand(),p:rand()*6.28});
+function glow(c,x,y,r,rgb,a){
+ if(r<=0)return;
+ const g=c.createRadialGradient(x,y,0,x,y,r);
+ g.addColorStop(0,`rgba(${rgb},${a})`);
+ g.addColorStop(1,`rgba(${rgb},0)`);
+ c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+}
+function background(t){
+ bctx.clearRect(0,0,BW,BH);
+ const p=stars.map(s=>({
+  x:s.x*BW+Math.sin(t*.15+s.p)*7,
+  y:s.y*BH+Math.cos(t*.12+s.p)*7
+ }));
+ for(let i=0;i<p.length;i++){
+  for(let j=i+1;j<p.length;j++){
+   const d=Math.hypot(p[i].x-p[j].x,p[i].y-p[j].y);
+   if(d>110)continue;
+   bctx.strokeStyle=`rgba(160,170,210,${.12*(1-d/110)})`;
+   bctx.beginPath();bctx.moveTo(p[i].x,p[i].y);
+   bctx.lineTo(p[j].x,p[j].y);bctx.stroke();
+  }
+  glow(bctx,p[i].x,p[i].y,4,'180,190,255',.65);
+ }
+}
+let last=0,t=0;
+function frame(ms){
+ if(!last)last=ms;
+ const dt=Math.min(50,ms-last);last=ms;
+ if(!reduced){t+=dt*.001;if(!drag)angle+=dt*.00032}
+ background(t);
+ ctx.clearRect(0,0,W,H);
+ const scale=Math.min(W*.33,H*.36);
+ const ca=Math.cos(angle),sa=Math.sin(angle);
+ const ct=Math.cos(tilt),st=Math.sin(tilt);
+ function project(x,y,z){
+  const xx=x*ca+z*sa;
+  let zz=-x*sa+z*ca;
+  const yy=y*ct-zz*st;
+  zz=y*st+zz*ct;
+  const f=3.6/(3.6-zz);
+  return {x:W/2+xx*scale*f,y:H*.46-yy*scale*f,z:zz,f};
+ }
+ const cx=W/2,cy=H*.84;
+ for(let i=0;i<4;i++){
+  ctx.beginPath();
+  ctx.ellipse(cx,cy,scale*(.65+i*.24),
+   scale*(.10+i*.035),0,0,Math.PI*2);
+  ctx.strokeStyle=`rgba(195,195,215,${.35-i*.065})`;
+  ctx.stroke();
+ }
+ glow(ctx,cx,cy,scale*.9,'190,175,255',.18);
+ const p=pts.map(v=>project(v.x,v.y,v.z));
+ ctx.lineWidth=.65;
+ for(const [i,j] of edges){
+  const a=p[i],b=p[j];
+  ctx.strokeStyle='rgba(150,145,245,.28)';
+  ctx.beginPath();ctx.moveTo(a.x,a.y);
+  ctx.lineTo(b.x,b.y);ctx.stroke();
+ }
+ const order=p.map((_,i)=>i).sort((a,b)=>p[a].z-p[b].z);
+ for(const i of order){
+  const q=p[i],v=pts[i];
+  const wave=Math.sin(t*1.1+v.phase+v.z*2);
+  const rgb=wave>.45?'255,205,100':
+    v.b>.65?'120,200,255':'175,145,255';
+  const r=(.75+v.b)*q.f;
+  if(wave>.1)glow(ctx,q.x,q.y,r*5,rgb,.55);
+  ctx.fillStyle=`rgba(${rgb},.9)`;
+  ctx.beginPath();ctx.arc(q.x,q.y,r,0,6.283);ctx.fill();
+ }
+ for(const n of internal){
+  const u=t*n.speed+n.phase;
+  const q=project(n.x+.045*Math.sin(u),
+   n.y+.05*Math.cos(u*.83),n.z+.06*Math.sin(u*.71));
+  glow(ctx,q.x,q.y,7,'255,225,160',.75);
+  ctx.fillStyle='#fff4cf';ctx.beginPath();
+  ctx.arc(q.x,q.y,1.5,0,6.283);ctx.fill();
+ }
+ // Three orbital rings with moving light orbs.
+ for(let ring=0;ring<3;ring++){
+  const a=scale*(1.20+ring*.14);
+  const b=scale*(.25+ring*.08);
+  const rot=(ring-1)*.19;
+  function orbit(u){
+   const x=a*Math.cos(u),y=b*Math.sin(u);
+   return {x:cx+x*Math.cos(rot)-y*Math.sin(rot),
+    y:H*.46+x*Math.sin(rot)+y*Math.cos(rot),
+    front:Math.sin(u)>0};
+  }
+  for(let pass=0;pass<2;pass++){
+   ctx.lineWidth=.85;
+   for(let k=0;k<100;k++){
+    const u=k/100*6.283,v=(k+1)/100*6.283;
+    const p=orbit(u),q=orbit(v);
+    if(p.front!==Boolean(pass))continue;
+    ctx.strokeStyle=ring===1?'rgba(255,215,150,.65)':
+      'rgba(170,165,255,.5)';
+    ctx.beginPath();ctx.moveTo(p.x,p.y);
+    ctx.lineTo(q.x,q.y);ctx.stroke();
+   }
+  }
+  for(let j=0;j<3;j++){
+   const u=t*(.35+ring*.12)+j*2.094+ring;
+   const q=orbit(u);
+   const rgb=ring===1?'255,215,145':'170,185,255';
+   glow(ctx,q.x,q.y,12,rgb,.9);
+   ctx.fillStyle='#fff';ctx.beginPath();
+   ctx.arc(q.x,q.y,2.3,0,6.283);ctx.fill();
+  }
+ }
+ requestAnimationFrame(frame);
+}
+brain.addEventListener('pointerdown',e=>{
+ drag=true;lx=e.clientX;ly=e.clientY;
+ brain.setPointerCapture(e.pointerId);
+});
+brain.addEventListener('pointermove',e=>{
+ if(!drag)return;
+ angle+=(e.clientX-lx)*.009;
+ tilt=Math.max(-1,Math.min(1,tilt+(e.clientY-ly)*.006));
+ lx=e.clientX;ly=e.clientY;
+});
+for(const ev of ['pointerup','pointercancel','lostpointercapture'])
+ brain.addEventListener(ev,()=>drag=false);
+requestAnimationFrame(frame);
+</script>
+<script src="./transition.js"></script>
+
+
+<script id="accordion-behavior">
+document.querySelectorAll('.intelligence-section').forEach(section => {
+    const summary = section.querySelector('summary');
+    const body = section.querySelector('.accordion-body');
+
+    if (!summary || !body) return;
+
+    let closing = false;
+
+    summary.addEventListener('click', event => {
+        event.preventDefault();
+        if (closing) return;
+
+        if (section.open) {
+            closing = true;
+            body.style.gridTemplateRows = '0fr';
+            body.style.opacity = '0';
+
+            setTimeout(() => {
+                section.open = false;
+                body.style.gridTemplateRows = '';
+                body.style.opacity = '';
+                closing = false;
+            }, 450);
+        } else {
+            section.open = true;
+            body.style.gridTemplateRows = '0fr';
+            body.style.opacity = '0';
+
+            requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                    body.style.gridTemplateRows = '1fr';
+                    body.style.opacity = '1';
+                });
+            });
+        }
+    });
+});
+</script>
+
+
+
+
+
+</body>
+</html>
+
+
