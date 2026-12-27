@@ -46,40 +46,68 @@ The modular pipeline includes:
 - Creator audience overlap analysis.
 - Neural sentiment classification.
 
-## Valleri Sentiment Engine V2
+## Valleri Sentiment Engine V3
 
-A custom neural network implemented using NumPy for binary comment sentiment classification.
+A custom-trained convolutional neural network (CNN) for binary
+sentiment classification of social media comments, implemented
+in NumPy.
 
 ### Architecture
 
-- Tokenization and vocabulary-based encoding.
+- Vocabulary of 30,000 tokens.
 - Maximum sequence length of 64 tokens.
 - 64-dimensional token embeddings.
-- Mean pooling.
-- 128-unit hidden layer with ReLU activation.
-- Two-class softmax output.
+- Convolution kernels of sizes 2, 3 and 4.
+- 32 filters per kernel.
+- Global max pooling.
+- 64-unit hidden layer with ReLU activation.
+- Two-class softmax output: negative and positive.
 
-The model predicts positive or negative sentiment. Neutral sentiment is not currently a separate output class.
+### Training methodology
 
-### Training and evaluation
+The CNN was pretrained on labelled tweet data and fine-tuned
+on a YouTube comments sentiment dataset. The YouTube data was
+deduplicated and split by video ID into training, validation
+and test partitions.
+
+### Model performance
+
+| Model | Held-out test accuracy |
+|---|---:|
+| V2 — Mean-pooling neural network | 83.87% |
+| V3 — Convolutional neural network | 85.23% |
+
+V3 improves accuracy by 1.36 percentage points on the original
+held-out YouTube dataset.
+
+### Human-labelled pilot evaluation
+
+A separate pilot annotation exercise evaluated 100 comments
+from the original test partition. Of these, 55 received
+unambiguous positive or negative human labels.
 
 | Metric | Result |
 |---|---:|
-| Training comments | 526,059 |
-| Validation comments | 67,753 |
-| Held-out test comments | 67,887 |
-| Test accuracy | 83.87% |
-| Test macro F1 | 0.8386 |
-| Majority-class baseline | 50.64% |
+| V3 binary accuracy | 81.82% (45/55) |
+| Original label agreement with human labels | 83.64% (46/55) |
+| Negative recall | 100% (11/11) |
+| Positive recall | 77.27% (34/44) |
 
-### Per-class performance
+The remaining 45 comments were labelled neutral (42), mixed
+(1) or unclear (2). V3 does not support these categories as
+separate outputs.
 
-| Class | Precision | Recall | F1 |
-|---|---:|---:|---:|
-| Negative | 81.42% | 87.22% | 0.8422 |
-| Positive | 86.61% | 80.60% | 0.8350 |
+This small, single-annotator pilot is diagnostic, not a
+definitive measure of real-world performance.
 
-Results are from the held-out evaluation dataset. Performance may vary across languages, creator categories and real-world comments.
+### Limitations
+
+- Binary classification only; no neutral or mixed class.
+- Softmax scores are not necessarily calibrated probabilities.
+- Performance may vary across languages, topics and sarcasm.
+- Dataset labels may contain noise.
+- The model is intended as one signal in creator analysis,
+  not a standalone measure of creator quality.
 
 ## Repository structure
 
@@ -98,13 +126,10 @@ Results are from the held-out evaluation dataset. Performance may vary across la
         │   ├── audience_analyzer.py
         │   └── creator_overlap.py
         └── sentiment/
-            ├── model_v2.py
-            ├── predict_v2.py
-            ├── encode_v2.py
-            ├── train_v2.py
-            ├── evaluate_v2.py
-            ├── best_model_v2.npz
-            └── vocab_v2.json
+            ├── model_v3.py
+            ├── predict_v3.py
+            ├── best_model_v3.npz
+            └── vocab_v3.json
 
 ## Local setup
 
@@ -114,7 +139,7 @@ Install the Python dependencies:
 
 ### Run sentiment inference
 
-    python creator-intelligence/sentiment/predict_v2.py \
+    python creator-intelligence/sentiment/predict_v3.py \
     "This creator makes excellent videos."
 
 The inference script loads the included model weights and vocabulary locally. No external API key is required for sentiment prediction.
@@ -129,7 +154,7 @@ Add your own YouTube Data API credentials to the local .env file.
 
 Private datasets, API credentials and raw comments are not included in this repository.
 
-Training and evaluation scripts require separately prepared datasets. The included weights and vocabulary are sufficient for inference.
+The included V3 weights and vocabulary are sufficient for local inference. Private training datasets are not included.
 
 ## Technology stack
 

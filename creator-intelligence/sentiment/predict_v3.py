@@ -1,39 +1,30 @@
 import json
+import re
 import sys
 from pathlib import Path
 
 import numpy as np
 
-from model_v2 import (
-    SentimentModelV2,
-    encode,
-    MAX_LENGTH,
-    NAMES
-)
+from model_v3 import SentimentCNN, MAX_LENGTH, NAMES
 
 ROOT = Path(__file__).resolve().parent
+TOKEN_PATTERN = re.compile(r"\w+|[^\w\s]", re.UNICODE)
 
-with (ROOT / "vocab_v2.json").open(
-    encoding="utf-8"
-) as f:
+with (ROOT / "vocab_v3.json").open(encoding="utf-8") as f:
     vocab = json.load(f)
 
-model = SentimentModelV2(len(vocab))
-model.load(ROOT / "best_model_v2.npz")
+model = SentimentCNN(vocab_size=len(vocab), seed=42)
+model.load(ROOT / "best_model_v3.npz")
 
 
 def predict(text):
-    tokens = encode(text, vocab)
+    tokens = TOKEN_PATTERN.findall(text.lower())[:MAX_LENGTH]
+    token_ids = [vocab.get(t, 1) for t in tokens] or [1]
 
-    ids = np.zeros(
-        (1, MAX_LENGTH),
-        dtype=np.int32
-    )
+    ids = np.zeros((1, MAX_LENGTH), dtype=np.int32)
+    ids[0, :len(token_ids)] = token_ids
 
-    ids[0, :len(tokens)] = tokens
-
-    _, _, probs, _, _ = model.forward(ids)
-
+    probs, _ = model.forward(ids)
     scores = probs[0]
     index = int(np.argmax(scores))
 
@@ -41,14 +32,13 @@ def predict(text):
         "sentiment": NAMES[index],
         "confidence": float(scores[index]),
         "negative": float(scores[0]),
-        "positive": float(scores[1])
+        "positive": float(scores[1]),
     }
 
 
 def display(text):
     result = predict(text)
-
-    print("\n=== VALLERI SENTIMENT ENGINE ===")
+    print("\n=== VALLERI SENTIMENT ENGINE V3 ===")
     print(f"Comment: {text}")
     print(f"Sentiment: {result['sentiment']}")
     print(f"Confidence: {result['confidence']:.2%}")
@@ -68,6 +58,5 @@ if __name__ == "__main__":
 
             if text.strip().lower() == "exit":
                 break
-
             if text.strip():
                 display(text)
